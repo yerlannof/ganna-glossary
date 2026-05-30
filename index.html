@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Словарь переводчика — Гана / геология / поле</title>
+<style>
+:root{
+  --bg:#1a1612; --surface:#241e18; --surface-2:#2d2620;
+  --text:#f0e8dc; --muted:#a89d8a; --accent:#d4a849; --accent-soft:rgba(212,168,73,0.12);
+  --border:rgba(212,168,73,0.18); --hot:#e0653f;
+  --green:#7ab074;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,"SF Pro Display","Segoe UI",Inter,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.55;
+  font-size:16px; padding-bottom:60px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px}
+header{padding:18px 0 12px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.eyebrow{font-size:11px;letter-spacing:0.18em;color:var(--accent);text-transform:uppercase;font-weight:600;margin-bottom:8px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:500;letter-spacing:-0.01em;line-height:1.15;color:var(--text)}
+h1 em{font-style:italic;color:var(--accent)}
+.intro{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.5}
+.controls{display:flex;gap:10px;margin:18px 0 8px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:10;padding:8px 0;border-bottom:1px solid var(--border)}
+.search{flex:1;min-width:200px}
+.search input{width:100%;padding:10px 14px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:24px;font-size:14px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.progress{font-size:12px;color:var(--muted);align-self:center;font-variant-numeric:tabular-nums}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:6px 0 12px;margin:0 -18px;padding-left:18px;padding-right:18px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat-chip{flex-shrink:0;padding:7px 14px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:18px;font-size:13px;cursor:pointer;white-space:nowrap;transition:all 0.15s}
+.cat-chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.cat-chip:hover{color:var(--text)}
+section{margin-top:32px;scroll-margin-top:80px}
+section h2{font-family:Georgia,serif;font-size:21px;font-weight:500;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:all 0.15s;cursor:pointer;position:relative}
+.card.learned{opacity:0.5}
+.card.learned .check{background:var(--green);color:var(--bg)}
+.card:hover{border-color:rgba(212,168,73,0.35)}
+.card-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.icon{font-size:20px;line-height:1;flex-shrink:0}
+.ru{font-family:Georgia,serif;font-size:19px;color:var(--text);font-weight:500}
+.arrow{color:var(--muted);font-size:14px}
+.en{font-family:Georgia,serif;font-size:19px;color:var(--accent);font-weight:500;font-style:italic}
+.pron{color:var(--muted);font-size:13px;font-style:normal}
+.desc{color:#cfc6b5;font-size:14px;line-height:1.55;margin-top:4px}
+.example{margin-top:6px;color:var(--muted);font-size:13px;font-style:italic;border-left:2px solid var(--accent);padding-left:10px;line-height:1.45}
+.example b{color:var(--text);font-style:normal;font-weight:500}
+.check{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;font-weight:700;transition:all 0.15s}
+.card.learned .check{color:var(--bg)}
+.tip{background:linear-gradient(135deg,rgba(212,168,73,0.08),transparent);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:20px 0;font-size:14px;color:var(--muted);line-height:1.5}
+.tip b{color:var(--accent)}
+.footer{margin-top:48px;padding:20px 0;border-top:1px solid var(--border);color:var(--muted);font-size:12px;text-align:center;line-height:1.6}
+.hot{display:inline-block;background:var(--hot);color:white;font-size:10px;padding:2px 7px;border-radius:8px;letter-spacing:0.05em;font-weight:600;margin-left:6px;vertical-align:middle;text-transform:uppercase}
+.hidden{display:none !important}
+
+.card-img{display:block;width:100%;max-width:420px;margin-top:10px;border-radius:10px;border:1px solid var(--border);background:#0d0a06;aspect-ratio:auto}
+.card-img.loading{background:linear-gradient(90deg,var(--surface),var(--surface-2),var(--surface));background-size:200% 100%;animation:shimmer 1.5s infinite;min-height:120px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.card-svg{display:block;margin:10px 0 0;max-width:380px;border-radius:10px;border:1px solid var(--border);background:#0d0a06;padding:10px}
+.img-credit{font-size:10px;color:var(--muted);margin-top:4px;opacity:0.7}
+
+@media (max-width:480px){
+  body{font-size:15px}
+  .wrap{padding:18px 14px}
+  h1{font-size:25px}
+  .ru,.en{font-size:17px}
+  .card{padding:12px 14px}
+  section h2{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">● Полевой словарь · переводчик</div>
+  <h1>Гана / геология / <em>поле</em></h1>
+  <p class="intro">~100 ключевых слов, которые тебе понадобятся как переводчику с английского. На неделю учить — по 15 в день. Тапни на карточку — пометить как выученное. <b style="color:var(--accent)">HOT</b> = слова, которые слышал в твоих записях из Ганы.</p>
+</header>
+
+<div class="controls">
+  <div class="search"><input type="text" id="searchInput" placeholder="Поиск (например: clay, проба, шурф)..."></div>
+  <div class="progress"><span id="learnedCount">0</span>/<span id="totalCount">0</span></div>
+</div>
+
+<div class="cats" id="cats">
+  <div class="cat-chip active" data-target="all">Все</div>
+  <div class="cat-chip" data-target="cat-rocks">🪨 Породы</div>
+  <div class="cat-chip" data-target="cat-mining">⛏ Добыча</div>
+  <div class="cat-chip" data-target="cat-samples">🧪 Пробы</div>
+  <div class="cat-chip" data-target="cat-units">📐 Единицы</div>
+  <div class="cat-chip" data-target="cat-geo">🌍 Ландшафт</div>
+  <div class="cat-chip" data-target="cat-tools">🛠 Инструменты</div>
+  <div class="cat-chip" data-target="cat-money">💰 Сделка</div>
+  <div class="cat-chip" data-target="cat-comm">🗣 Общение</div>
+  <div class="cat-chip" data-target="cat-ghana">🏞 Гана</div>
+  <div class="cat-chip" data-target="cat-people">👥 Люди</div>
+</div>
+
+<section id="cat-rocks">
+<h2>🪨 Породы и минералы</h2>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🟤</span><span class="ru">глина</span><span class="arrow">→</span><span class="en">clay</span><span class="pron">[клэй]</span></div>
+<div class="desc">Мягкая мелкозернистая порода, пластичная во влажном виде. В Гане часто перекрывает золотоносный слой.</div>
+<div class="example"><b>EN:</b> "We need to dig through the <b>clay</b> layer first." · <b>RU:</b> «Сначала надо пробить глиняный слой».</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⚪</span><span class="ru">кварц</span><span class="arrow">→</span><span class="en">quartz</span><span class="pron">[квортс]</span></div>
+<div class="desc">Прозрачный/белый твёрдый минерал. Кварцевые жилы часто несут золото.</div>
+<div class="example"><b>EN:</b> "Gold-bearing <b>quartz</b> vein." · <b>RU:</b> «Золотоносная кварцевая жила».</div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Rock_with_white_veins_at_Imperia_in_Italy.jpg" alt="Белые кварцевые жилы в породе" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🪨</span><span class="ru">порода</span><span class="arrow">→</span><span class="en">rock</span><span class="pron">[рок]</span></div>
+<div class="desc">Любой природный камень. «Скальная порода» = bedrock.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🪨</span><span class="ru">скальная порода / коренник</span><span class="arrow">→</span><span class="en">bedrock</span><span class="pron">[бэд-рок]</span></div>
+<div class="desc">Сплошная порода под рыхлым слоем (под глиной/песком). Конечная цель бурения.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🟡</span><span class="ru">золото</span><span class="arrow">→</span><span class="en">gold</span><span class="pron">[голд]</span><span class="hot">HOT</span></div>
+<div class="desc">Может быть «native gold» (самородное), «alluvial gold» (россыпное), «lode gold» (рудное).</div>
+<div class="example"><b>EN:</b> "How much <b>gold</b> per ton?" · <b>RU:</b> «Сколько золота на тонну?»</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⚫</span><span class="ru">руда</span><span class="arrow">→</span><span class="en">ore</span><span class="pron">[ор]</span></div>
+<div class="desc">Порода с промышленным содержанием металла. «Gold ore» = золотая руда.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🪙</span><span class="ru">самородок</span><span class="arrow">→</span><span class="en">nugget</span><span class="pron">[нА-гет]</span></div>
+<div class="desc">Кусок чистого металла естественной формы. Большие самородки = редкость.</div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Gold-crystals.jpg/640px-Gold-crystals.jpg" alt="Самородное золото — кристаллы" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🔴</span><span class="ru">ртуть</span><span class="arrow">→</span><span class="en">mercury</span><span class="pron">[мЁр-кьюри]</span></div>
+<div class="desc">Жидкий металл. В Гане используют для амальгамации золота (хотя это опасно/незаконно). Слышишь «mercury» — речь идёт об этом.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🥈</span><span class="ru">серебро</span><span class="arrow">→</span><span class="en">silver</span><span class="pron">[сИл-вер]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🟧</span><span class="ru">медь</span><span class="arrow">→</span><span class="en">copper</span><span class="pron">[кОп-пер]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⬛</span><span class="ru">железо</span><span class="arrow">→</span><span class="en">iron</span><span class="pron">[А-йэн]</span></div>
+<div class="desc">Произношение коварное — без "r": <b>"А-йэн"</b>, не «айрон».</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⬜</span><span class="ru">олово</span><span class="arrow">→</span><span class="en">tin</span><span class="pron">[тин]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🟫</span><span class="ru">песок</span><span class="arrow">→</span><span class="en">sand</span><span class="pron">[сэнд]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🪨</span><span class="ru">галечник / гравий</span><span class="arrow">→</span><span class="en">gravel</span><span class="pron">[грЭ-вел]</span></div>
+<div class="desc">Крупные окатанные камешки в речных отложениях. В россыпном золоте обычно над bedrock.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🟤</span><span class="ru">ил / суглинок</span><span class="arrow">→</span><span class="en">silt / loam</span><span class="pron">[силт / лоум]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🌾</span><span class="ru">грунт / почва</span><span class="arrow">→</span><span class="en">soil</span><span class="pron">[сойл]</span></div>
+</div>
+
+</section>
+
+
+<section id="cat-mining">
+<h2>⛏ Добыча и работа</h2>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⛏</span><span class="ru">добыча</span><span class="arrow">→</span><span class="en">mining / extraction</span><span class="pron">[мА-йнинг / экстрАк-шн]</span><span class="hot">HOT</span></div>
+<div class="desc">Извлечение полезных ископаемых. «Gold mining» = добыча золота.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🔎</span><span class="ru">разведка</span><span class="arrow">→</span><span class="en">exploration</span><span class="pron">[экспло-рЭ-шн]</span></div>
+<div class="desc">Поиск месторождений до добычи. «Exploration license» = лицензия на разведку.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⛏</span><span class="ru">старатель / золотарь</span><span class="arrow">→</span><span class="en">prospector / artisanal miner</span><span class="pron">[прОс-пэктэр / ар-ти-зА-нэл мА-йнэр]</span></div>
+<div class="desc">Кто моет золото руками. «Artisanal mining» = кустарная/ручная добыча.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🚫</span><span class="ru">галамси (Гана)</span><span class="arrow">→</span><span class="en">galamsey</span><span class="pron">[галАм-си]</span><span class="hot">HOT</span></div>
+<div class="desc">Ганское слово для нелегальной кустарной добычи золота. Часто услышишь.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⬇</span><span class="ru">шурф</span><span class="arrow">→</span><span class="en">pit / prospect pit</span><span class="pron">[пит / прОс-пэкт пит]</span></div>
+<div class="desc"><b>Что это:</b> Небольшая вертикальная яма (1-2м×1-2м), которую копают руками или экскаватором, чтобы взять пробы породы с глубины. Геолог копает шурф — значит роет яму для проб.</div>
+
+<svg class="card-svg" viewBox="0 0 380 200" xmlns="http://www.w3.org/2000/svg">
+<!-- небо -->
+<rect x="0" y="0" width="380" height="50" fill="#1e2840"/>
+<!-- грунт -->
+<rect x="0" y="50" width="380" height="40" fill="#5c4733"/>
+<rect x="0" y="90" width="380" height="35" fill="#7a5a3a"/>
+<rect x="0" y="125" width="380" height="40" fill="#8b6a40"/>
+<rect x="0" y="165" width="380" height="35" fill="#3d3528"/>
+<!-- сам шурф (вертикальная яма) -->
+<rect x="160" y="50" width="55" height="120" fill="#0a0806" stroke="#d4a849" stroke-width="1.5"/>
+<!-- человек у края -->
+<circle cx="100" cy="42" r="6" fill="#d4a849"/>
+<line x1="100" y1="48" x2="100" y2="65" stroke="#d4a849" stroke-width="2"/>
+<line x1="100" y1="52" x2="92" y2="60" stroke="#d4a849" stroke-width="2"/>
+<line x1="100" y1="52" x2="108" y2="60" stroke="#d4a849" stroke-width="2"/>
+<line x1="100" y1="65" x2="95" y2="80" stroke="#d4a849" stroke-width="2"/>
+<line x1="100" y1="65" x2="105" y2="80" stroke="#d4a849" stroke-width="2"/>
+<!-- мешок с пробой -->
+<rect x="220" y="155" width="22" height="20" fill="#d4a849" rx="2"/>
+<text x="225" y="170" font-size="9" fill="#0a0806" font-family="sans-serif" font-weight="bold">проба</text>
+<!-- подписи -->
+<text x="220" y="65" font-size="11" fill="#f0e8dc" font-family="sans-serif">шурф</text>
+<text x="220" y="78" font-size="9" fill="#a89d8a" font-family="sans-serif">~1×1 м</text>
+<text x="220" y="100" font-size="9" fill="#a89d8a" font-family="sans-serif">глубина</text>
+<text x="220" y="111" font-size="9" fill="#a89d8a" font-family="sans-serif">2-5 м</text>
+<text x="10" y="70" font-size="9" fill="#cfc6b5" font-family="sans-serif">почва</text>
+<text x="10" y="110" font-size="9" fill="#cfc6b5" font-family="sans-serif">глина</text>
+<text x="10" y="145" font-size="9" fill="#cfc6b5" font-family="sans-serif">кора выв.</text>
+<text x="10" y="185" font-size="9" fill="#cfc6b5" font-family="sans-serif">bedrock →</text>
+<!-- стрелка вглубь -->
+<line x1="190" y1="100" x2="190" y2="160" stroke="#d4a849" stroke-width="1" stroke-dasharray="3 3"/>
+<polygon points="186,158 194,158 190,168" fill="#d4a849"/>
+</svg>
+
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">↔</span><span class="ru">канава</span><span class="arrow">→</span><span class="en">trench</span><span class="pron">[трэнч]</span></div>
+<div class="desc">Длинная горизонтальная траншея для поверхностных проб. Обычно копают экскаватором.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🛢</span><span class="ru">бурение / буровая</span><span class="arrow">→</span><span class="en">drilling / drill rig</span><span class="pron">[дрИ-линг / дрил риг]</span></div>
+<div class="desc">«Drill rig» = буровая установка. «RC drilling» = реверс-циркуляционное (быстро, дёшево). «Diamond drilling» = алмазное колонковое (медленнее, с керном).</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🟢</span><span class="ru">керн</span><span class="arrow">→</span><span class="en">core</span><span class="pron">[кор]</span></div>
+<div class="desc">Цилиндрический столбик породы, вынутый из скважины. «Core sample» = керновая проба.</div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Diamond_Core.jpeg" alt="Образец керна в ящике" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🟨</span><span class="ru">жила</span><span class="arrow">→</span><span class="en">vein</span><span class="pron">[вэйн]</span></div>
+<div class="desc">Узкое тело руды в породе. «Quartz vein» = кварцевая жила.</div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Rock_with_white_veins_at_Imperia_in_Italy.jpg" alt="Кварц-жила в породе" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">💧</span><span class="ru">россыпь</span><span class="arrow">→</span><span class="en">placer</span><span class="pron">[плЭй-сэр]</span></div>
+<div class="desc">Золото в речных отложениях (не в коренной породе). «Alluvial» = аллювиальный = речной.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">💧</span><span class="ru">аллювий</span><span class="arrow">→</span><span class="en">alluvium / alluvial</span><span class="pron">[а-лЮ-виум]</span></div>
+<div class="desc">Современные речные наносы. «Alluvial gold» = речное (россыпное) золото.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🏞</span><span class="ru">кора выветривания</span><span class="arrow">→</span><span class="en">weathering crust / saprolite</span><span class="pron">[вЭ-зэринг краст / сА-пролайт]</span></div>
+<div class="desc">Разрушенная поверхностная зона породы. В тропиках мощная — часто богата золотом.</div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/d/d3/Estructura-suelo.jpg" alt="Профиль почвы / коры выветривания" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🔭</span><span class="ru">выход на поверхность</span><span class="arrow">→</span><span class="en">outcrop</span><span class="pron">[Аут-кроп]</span></div>
+<div class="desc">Место где коренная порода видна на поверхности.</div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/1/14/Rockeskyller_Kopf_3.JPG" alt="Outcrop — выход коренной породы" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🗺</span><span class="ru">месторождение</span><span class="arrow">→</span><span class="en">deposit</span><span class="pron">[ди-пО-зит]</span></div>
+<div class="desc">«Gold deposit» = золотое месторождение.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📊</span><span class="ru">запасы / ресурсы</span><span class="arrow">→</span><span class="en">reserves / resources</span><span class="pron">[ри-зЁрвз / ри-сОр-сез]</span></div>
+<div class="desc"><b>Reserves</b> — доказанные (более надёжно). <b>Resources</b> — оценённые. Разница важна для инвестора.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📈</span><span class="ru">содержание / грейд</span><span class="arrow">→</span><span class="en">grade / content</span><span class="pron">[грэйд / кОн-тент]</span><span class="hot">HOT</span></div>
+<div class="desc">Сколько металла в породе. Для золота — в граммах на тонну (г/т) или мг/м³.</div>
+<div class="example"><b>EN:</b> "What's the average <b>grade</b>?" · <b>RU:</b> «Какое среднее содержание?»</div>
+</div>
+
+</section>
+
+
+<section id="cat-samples">
+<h2>🧪 Пробы и анализ</h2>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🧪</span><span class="ru">проба / образец</span><span class="arrow">→</span><span class="en">sample</span><span class="pron">[сЭм-пл]</span><span class="hot">HOT</span></div>
+<div class="desc">Кусок породы для анализа. «To take a sample» = взять пробу.</div>
+<div class="example"><b>EN:</b> "We took 20 <b>samples</b>." · <b>RU:</b> «Взяли 20 проб».</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🔬</span><span class="ru">опробование</span><span class="arrow">→</span><span class="en">sampling</span><span class="pron">[сЭм-плинг]</span></div>
+<div class="desc">Процесс взятия проб. «Bulk sampling» = валовое опробование (большая проба).</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🧫</span><span class="ru">анализ / опробование</span><span class="arrow">→</span><span class="en">assay / analysis</span><span class="pron">[Эс-сей / а-нА-лисис]</span></div>
+<div class="desc">Лабораторное определение содержания. «Assay results» = результаты анализа.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🧪</span><span class="ru">лаборатория</span><span class="arrow">→</span><span class="en">laboratory / lab</span><span class="pron">[лА-бо-ра-тори / лэб]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⚖</span><span class="ru">штуф / штуфная проба</span><span class="arrow">→</span><span class="en">hand specimen / grab sample</span><span class="pron">[грэб сЭм-пл]</span></div>
+<div class="desc">Кусок породы, взятый рукой с поверхности. Не репрезентативная — но быстрая.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🥘</span><span class="ru">шлих / промывка</span><span class="arrow">→</span><span class="en">pan / panning</span><span class="pron">[пэн / пЭ-нинг]</span></div>
+<div class="desc">Промыть породу в лотке/тазе чтобы выделить тяжёлое золото. «To pan for gold» = мыть золото.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🟢</span><span class="ru">результат</span><span class="arrow">→</span><span class="en">result / readings</span><span class="pron">[ри-зАлт / рИ-дингс]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📊</span><span class="ru">отчёт</span><span class="arrow">→</span><span class="en">report</span><span class="pron">[ри-пОрт]</span></div>
+</div>
+
+</section>
+
+
+<section id="cat-units">
+<h2>📐 Единицы и измерения</h2>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⚖</span><span class="ru">грамм</span><span class="arrow">→</span><span class="en">gram (g)</span><span class="pron">[грэм]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⚖</span><span class="ru">грамм на тонну</span><span class="arrow">→</span><span class="en">grams per tonne (g/t)</span><span class="pron">[грэмз пэр тон]</span></div>
+<div class="desc">Основная единица содержания. «5 g/t gold» = 5 граммов золота на тонну руды.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⚖</span><span class="ru">унция</span><span class="arrow">→</span><span class="en">ounce (oz)</span><span class="pron">[аунс]</span></div>
+<div class="desc">31.1 грамма (тройская унция для металлов). В США / Канаде / биржевых ценах золото в унциях.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⚖</span><span class="ru">тонна</span><span class="arrow">→</span><span class="en">tonne / ton</span><span class="pron">[тан]</span></div>
+<div class="desc">«Tonne» (метрическая, 1000 кг) против «short ton» (907 кг, США). В Гане — обычно tonne.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📏</span><span class="ru">метр / километр</span><span class="arrow">→</span><span class="en">metre / kilometre</span><span class="pron">[мИ-тер / ки-лО-митер]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📐</span><span class="ru">глубина</span><span class="arrow">→</span><span class="en">depth</span><span class="pron">[дэпс]</span></div>
+<div class="desc">«At a depth of 5 metres» = на глубине 5 метров.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📏</span><span class="ru">площадь</span><span class="arrow">→</span><span class="en">area</span><span class="pron">[Э-риа]</span></div>
+</div>
+
+</section>
+
+
+<section id="cat-geo">
+<h2>🌍 Ландшафт и геология</h2>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🌍</span><span class="ru">земля / участок</span><span class="arrow">→</span><span class="en">land / plot / site</span><span class="pron">[лэнд / плот / сайт]</span><span class="hot">HOT</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🏞</span><span class="ru">район</span><span class="arrow">→</span><span class="en">area / district</span><span class="pron">[Э-риа / дИс-трикт]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🏔</span><span class="ru">холм / возвышенность</span><span class="arrow">→</span><span class="en">hill</span><span class="pron">[хил]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🌊</span><span class="ru">река</span><span class="arrow">→</span><span class="en">river / stream</span><span class="pron">[рИ-вер / стрим]</span></div>
+<div class="desc">«Stream» = ручей. «Riverbed» = русло (важно при поиске россыпей).</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🌧</span><span class="ru">сезон дождей</span><span class="arrow">→</span><span class="en">rainy season / wet season</span><span class="pron">[рЭй-ни сИ-зэн]</span><span class="hot">HOT</span></div>
+<div class="desc">В Гане апрель-июль и сентябрь-ноябрь. Работа в поле почти невозможна.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">☀</span><span class="ru">сухой сезон</span><span class="arrow">→</span><span class="en">dry season</span><span class="pron">[драй сИ-зэн]</span></div>
+<div class="desc">Декабрь-март. Лучшее время для разведочных работ.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🌳</span><span class="ru">лес / джунгли</span><span class="arrow">→</span><span class="en">forest / bush</span><span class="pron">[фО-рест / буш]</span></div>
+<div class="desc">«Bush» в африканском английском = заросли, дикая местность.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🗺</span><span class="ru">карта</span><span class="arrow">→</span><span class="en">map</span><span class="pron">[мэп]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📍</span><span class="ru">координаты / точка</span><span class="arrow">→</span><span class="en">coordinates / point / GPS coords</span><span class="pron">[ко-Ор-ди-нэйтс]</span><span class="hot">HOT</span></div>
+</div>
+
+</section>
+
+
+<section id="cat-tools">
+<h2>🛠 Инструменты</h2>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⛏</span><span class="ru">лопата</span><span class="arrow">→</span><span class="en">shovel</span><span class="pron">[шА-вэл]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⛏</span><span class="ru">кирка</span><span class="arrow">→</span><span class="en">pickaxe / pick</span><span class="pron">[пИк-экс]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🔨</span><span class="ru">молоток</span><span class="arrow">→</span><span class="en">hammer</span><span class="pron">[хА-мер]</span></div>
+<div class="desc">«Geologist's hammer» = геологический молоток (отбить штуф породы).</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🥘</span><span class="ru">лоток / таз для промывки</span><span class="arrow">→</span><span class="en">gold pan</span><span class="pron">[голд пэн]</span></div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/8/84/Gold_panning_at_Bonanza_Creek.JPG" alt="Промывка золота в лотке" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">▒</span><span class="ru">сито</span><span class="arrow">→</span><span class="en">sieve / mesh</span><span class="pron">[сив / мэш]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🔪</span><span class="ru">мачете / нож</span><span class="arrow">→</span><span class="en">machete / cutlass</span><span class="pron">[ма-шЭ-ти / кАт-лас]</span></div>
+<div class="desc">В Гане часто говорят «cutlass» вместо «machete». Везде в джунглях нужен.</div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/4/47/Agust%C3%ADn_Cruz_Tinoco_working.jpg" alt="Мачете (cutlass) в работе" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🚜</span><span class="ru">экскаватор</span><span class="arrow">→</span><span class="en">excavator / digger</span><span class="pron">[Экс-ка-вэйтэр / дИ-гэр]</span></div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Excavator_Postiguet_Beach_2.jpg/640px-Excavator_Postiguet_Beach_2.jpg" alt="Экскаватор" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🚚</span><span class="ru">бульдозер</span><span class="arrow">→</span><span class="en">bulldozer / dozer</span><span class="pron">[бУл-до-зер]</span></div>
+
+<img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/6/6d/CatD9T.jpg" alt="Бульдозер CAT D9" loading="lazy">
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🚢</span><span class="ru">драга</span><span class="arrow">→</span><span class="en">dredge</span><span class="pron">[дрэдж]</span></div>
+<div class="desc">Плавучая машина для добычи золота со дна реки. Часто в Гане.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🧭</span><span class="ru">компас</span><span class="arrow">→</span><span class="en">compass</span><span class="pron">[кАм-пас]</span></div>
+</div>
+
+</section>
+
+
+<section id="cat-money">
+<h2>💰 Сделка, цена, документы</h2>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">💰</span><span class="ru">цена</span><span class="arrow">→</span><span class="en">price</span><span class="pron">[прайс]</span><span class="hot">HOT</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">💵</span><span class="ru">оплата / платить</span><span class="arrow">→</span><span class="en">payment / to pay</span><span class="pron">[пЭй-мент / пэй]</span><span class="hot">HOT</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">💸</span><span class="ru">наличные</span><span class="arrow">→</span><span class="en">cash</span><span class="pron">[кэш]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">💳</span><span class="ru">перевод (банковский)</span><span class="arrow">→</span><span class="en">bank transfer / wire</span><span class="pron">[бэнк трАнс-фер / вАйр]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🇬🇭</span><span class="ru">сéди (валюта Ганы)</span><span class="arrow">→</span><span class="en">cedi (GHS)</span><span class="pron">[сЭй-ди]</span></div>
+<div class="desc">Ghanaian Cedi. Часто услышишь — на 2026 ~12 GHS = $1.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🤝</span><span class="ru">договор / сделка</span><span class="arrow">→</span><span class="en">agreement / deal / contract</span><span class="pron">[а-грИ-мент / дил / кОн-тракт]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📜</span><span class="ru">разрешение / лицензия</span><span class="arrow">→</span><span class="en">permit / license / concession</span><span class="pron">[пЁр-мит / лА-йсенс / кон-сЭ-шн]</span><span class="hot">HOT</span></div>
+<div class="desc"><b>Concession</b> — большой блок земли под добычу, выданный государством. Ключевое слово в Гане.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🤝</span><span class="ru">партнёр / партнёрство</span><span class="arrow">→</span><span class="en">partner / partnership</span><span class="pron">[пАрт-нер / пАрт-нер-шип]</span><span class="hot">HOT</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">💵</span><span class="ru">инвестор / инвестиции</span><span class="arrow">→</span><span class="en">investor / investment</span><span class="pron">[ин-вЭс-тор / ин-вЭст-мент]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📈</span><span class="ru">доля / процент</span><span class="arrow">→</span><span class="en">share / percentage / cut</span><span class="pron">[шэар / пер-сЭн-тидж / кат]</span></div>
+<div class="desc">«My cut» в неформальной речи = моя доля.</div>
+</div>
+
+</section>
+
+
+<section id="cat-comm">
+<h2>🗣 Общение / спасательные фразы переводчика</h2>
+
+<div class="tip">
+<b>Главный приём:</b> если не услышал/не понял — НЕ ИЗОБРЕТАЙ перевод. Скажи прямо: <i>"Sorry, could you repeat that more slowly?"</i> Это нормально. Это лучше чем выдумать.
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🔁</span><span class="ru">Повторите, пожалуйста</span><span class="arrow">→</span><span class="en">Could you repeat that?</span><span class="pron">[куд ю ри-пИт зэт]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🐢</span><span class="ru">Помедленнее, пожалуйста</span><span class="arrow">→</span><span class="en">Slower, please / Could you speak more slowly?</span><span class="pron">[слоу-эр плиз]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">❓</span><span class="ru">Я не понял</span><span class="arrow">→</span><span class="en">I didn't catch that / I didn't understand</span><span class="pron">[ай дИднт кэч зэт]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🔄</span><span class="ru">Уточните, пожалуйста</span><span class="arrow">→</span><span class="en">Could you clarify?</span><span class="pron">[куд ю клА-ри-фай]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">📝</span><span class="ru">Запишите, пожалуйста</span><span class="arrow">→</span><span class="en">Could you write it down?</span><span class="pron">[куд ю райт ит даун]</span></div>
+<div class="desc">Очень полезно для имён, цифр, мест.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🌐</span><span class="ru">я переведу</span><span class="arrow">→</span><span class="en">I'll translate / I'll interpret</span><span class="pron">[айл трэнс-лЭйт / ин-тЁр-прет]</span></div>
+<div class="desc"><b>Translate</b> = письменный перевод. <b>Interpret</b> = устный перевод. Ты — interpreter.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">👂</span><span class="ru">Он/она сказал/а</span><span class="arrow">→</span><span class="en">He/she said / He/she is saying</span><span class="pron">[хи сэд / шиз сЭйинг]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">💬</span><span class="ru">Он спрашивает</span><span class="arrow">→</span><span class="en">He's asking / He wants to know</span><span class="pron">[хиз Ас-кинг / хи вонтс ту ноу]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">✅</span><span class="ru">Согласен / договорились</span><span class="arrow">→</span><span class="en">Agreed / We have a deal</span><span class="pron">[а-грИд / ви хэв э дил]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">❌</span><span class="ru">Не согласен / нет</span><span class="arrow">→</span><span class="en">I don't agree / No way</span><span class="pron">[ай донт а-грИ]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⏰</span><span class="ru">Подождите / минутку</span><span class="arrow">→</span><span class="en">Hold on / one moment</span><span class="pron">[холд он / уАн мОу-мент]</span></div>
+</div>
+
+</section>
+
+
+<section id="cat-ghana">
+<h2>🏞 Гана-специфика</h2>
+
+<div class="tip">
+В Гане официальный язык — английский, но он со <b>сильным акцентом</b> и местными словами (galamsey, cutlass, chop money). Местные часто переходят на <b>twi</b> (чи) или <b>ewe</b> (ге́ве) — это нормально, проси перевод партнёра-ганца.
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">👑</span><span class="ru">вождь</span><span class="arrow">→</span><span class="en">chief</span><span class="pron">[чиф]</span><span class="hot">HOT</span></div>
+<div class="desc">Вождь племени / деревни. Без его разрешения работать на земле — нельзя. Этикет: подарок (часто алкоголь schnapps).</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🏡</span><span class="ru">деревня</span><span class="arrow">→</span><span class="en">village / community</span><span class="pron">[вИ-лидж / ком-мЮ-ни-ти]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🚫</span><span class="ru">галамси (нелегалы)</span><span class="arrow">→</span><span class="en">galamsey</span><span class="pron">[галАм-си]</span><span class="hot">HOT</span></div>
+<div class="desc">Местное слово для нелегальной кустарной добычи. Они часто на чужих концессиях. Опасная тема.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🍽</span><span class="ru">«еда / откат» (chop)</span><span class="arrow">→</span><span class="en">chop money</span><span class="pron">[чоп мА-ни]</span></div>
+<div class="desc">Ганский сленг: деньги «на еду» — мягкое название мелкой взятки/гонорара. Услышишь часто.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🦟</span><span class="ru">малярия</span><span class="arrow">→</span><span class="en">malaria</span><span class="pron">[ма-лА-риа]</span></div>
+<div class="desc">Реальный риск. Спрей от комаров обязательно. Симптомы похожи на грипп — не игнорировать.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🐍</span><span class="ru">змея</span><span class="arrow">→</span><span class="en">snake</span><span class="pron">[снэйк]</span></div>
+<div class="desc">В Гане — кобры, мамбы. В буше всегда смотри под ноги.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⛺</span><span class="ru">лагерь / база</span><span class="arrow">→</span><span class="en">camp / base camp</span><span class="pron">[кэмп]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🚙</span><span class="ru">внедорожник / пикап</span><span class="arrow">→</span><span class="en">4×4 / pickup / Land Cruiser</span><span class="pron">[фор-бай-фор / пИк-ап]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🗣</span><span class="ru">тви (язык)</span><span class="arrow">→</span><span class="en">Twi</span><span class="pron">[чи]</span></div>
+<div class="desc">Самый распространённый местный язык Ганы. Полезно знать «Eteh sen?» = «Как дела?»</div>
+</div>
+
+</section>
+
+
+<section id="cat-people">
+<h2>👥 Люди и роли</h2>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🧑‍🔬</span><span class="ru">геолог</span><span class="arrow">→</span><span class="en">geologist</span><span class="pron">[джи-О-ло-джист]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">👷</span><span class="ru">шахтёр / горняк</span><span class="arrow">→</span><span class="en">miner</span><span class="pron">[мА-йнэр]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">⛏</span><span class="ru">старатель</span><span class="arrow">→</span><span class="en">prospector / artisanal miner</span><span class="pron">[прОс-пэк-тэр]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">👨‍💼</span><span class="ru">руководитель / босс</span><span class="arrow">→</span><span class="en">manager / boss / supervisor</span><span class="pron">[мА-нэ-джэр / босс / сью-пэр-вА-йзор]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">👷</span><span class="ru">рабочий / бригада</span><span class="arrow">→</span><span class="en">worker / crew</span><span class="pron">[вОр-кер / кру]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🚗</span><span class="ru">водитель</span><span class="arrow">→</span><span class="en">driver</span><span class="pron">[дрА-йвэр]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">👨‍✈️</span><span class="ru">переводчик (устный)</span><span class="arrow">→</span><span class="en">interpreter</span><span class="pron">[ин-тЁр-при-тэр]</span></div>
+<div class="desc">Это твоя роль. Не translator (это про текст) — именно interpreter.</div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">👤</span><span class="ru">местный житель</span><span class="arrow">→</span><span class="en">local / native</span><span class="pron">[лОу-кал]</span><span class="hot">HOT</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🏢</span><span class="ru">правительство</span><span class="arrow">→</span><span class="en">government</span><span class="pron">[гА-вэрн-мент]</span></div>
+</div>
+
+<div class="card"><span class="check">✓</span>
+<div class="card-head"><span class="icon">🛡</span><span class="ru">охрана / служба безопасности</span><span class="arrow">→</span><span class="en">security</span><span class="pron">[си-кьЮ-ри-ти]</span></div>
+</div>
+
+</section>
+
+<div class="tip">
+<b>Тренировка на неделю:</b> учи по 1 категории в день (≈12 слов). Воскресенье — повторение всего. Тапай по карточке когда термин уверенно знаешь — он станет полупрозрачным.
+<br><br>
+<b>Совет:</b> произношение в скобках — упрощённое, не IPA. Слушай настоящее произношение на <i>youglish.com</i> (введёшь слово — увидишь видео носителей).
+</div>
+
+<div class="footer">
+Полевой словарь · v1 · 2026-05-31<br>
+Составлено на основе твоих 18 записей из Ганы + базовый горно-геологический минимум.<br>
+Хранится локально (выученные карточки в браузере). Если очистишь куки — прогресс сбросится.
+</div>
+
+</div>
+
+<script>
+// учёт выученных + поиск + фильтр категорий
+const cards = document.querySelectorAll('.card');
+const totalSpan = document.getElementById('totalCount');
+const learnedSpan = document.getElementById('learnedCount');
+totalSpan.textContent = cards.length;
+
+const KEY = 'ganna_glossary_learned_v1';
+const learned = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+
+function updateProgress(){
+  learnedSpan.textContent = learned.size;
+  localStorage.setItem(KEY, JSON.stringify([...learned]));
+}
+
+cards.forEach((c, i) => {
+  c.dataset.idx = i;
+  if (learned.has(i)) c.classList.add('learned');
+  c.addEventListener('click', () => {
+    const idx = +c.dataset.idx;
+    if (learned.has(idx)) { learned.delete(idx); c.classList.remove('learned'); }
+    else { learned.add(idx); c.classList.add('learned'); }
+    updateProgress();
+  });
+});
+updateProgress();
+
+// поиск
+const search = document.getElementById('searchInput');
+search.addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) {
+    cards.forEach(c => c.classList.remove('hidden'));
+    document.querySelectorAll('section').forEach(s => s.classList.remove('hidden'));
+    return;
+  }
+  cards.forEach(c => {
+    const txt = c.textContent.toLowerCase();
+    c.classList.toggle('hidden', !txt.includes(q));
+  });
+  document.querySelectorAll('section').forEach(s => {
+    const visible = [...s.querySelectorAll('.card')].some(c => !c.classList.contains('hidden'));
+    s.classList.toggle('hidden', !visible);
+  });
+});
+
+// чипы категорий
+document.querySelectorAll('.cat-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    const target = chip.dataset.target;
+    if (target === 'all') {
+      document.querySelectorAll('section').forEach(s => s.classList.remove('hidden'));
+    } else {
+      document.querySelectorAll('section').forEach(s => {
+        s.classList.toggle('hidden', s.id !== target);
+      });
+      document.getElementById(target).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
